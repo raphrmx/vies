@@ -1,3 +1,10 @@
+## 2.2.0
+
+### Changed
+
+- Update http dependency from v1.1.0 to v1.7.0
+- Change minimum dart SDK version requirement to v3.5.0
+
 ## 2.1.2
 
 ### Changed
