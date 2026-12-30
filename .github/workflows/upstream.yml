@@ -1,0 +1,18 @@
+name: upstream
+
+# Once a week, the build runs on the newest stable and beta SDKs. It catches
+# what no commit here causes: a new lint or formatter default, a toolchain
+# minimum, a dependency release. GitHub mails the failure. It is a workflow of
+# its own so that a red run here says the world moved, without turning the
+# README's build badge red on pub.dev.
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+jobs:
+  build:
+    uses: ./.github/workflows/ci.yml
+    with:
+      channels: '["stable", "beta"]'

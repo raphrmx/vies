@@ -2,15 +2,25 @@ name: build
 
 on:
   push:
-    branches: [main]
+    branches: [master]
   pull_request:
-    branches: [main]
-  # Catches SDK drift on a package that can go months without a commit: a new
-  # formatter default or a new lint shows up here rather than on the next release.
-  schedule:
-    - cron: '0 6 * * 1'
+    branches: [master]
   workflow_dispatch:
+  # The weekly run lives in upstream.yml and calls this workflow with the
+  # newest SDKs, so a release that breaks the package mails a warning instead
+  # of turning the README's build badge red.
+  workflow_call:
+    inputs:
+      channels:
+        description: >-
+          The SDK channels to build on, as a JSON list such as
+          '["stable", "beta"]'. Left empty, the build runs on the pinned SDK.
+        type: string
+        default: ''
 
+# A push builds on a pinned SDK (Flutter 3.50.4, Dart 3.14.5), so the badge
+# only moves when a commit does. Raise the pin in every job once upstream.yml
+# is green on a newer release.
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -18,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sdk: [stable, beta]
+        sdk: ${{ fromJSON(inputs.channels || '["3.14.5"]') }}
 
     # The beta leg is an early warning, not a gate.
     continue-on-error: ${{ matrix.sdk == 'beta' }}
